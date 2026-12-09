@@ -1,0 +1,22 @@
+{
+  "name": "krist-solar-terms",
+  "version": "1.0.0",
+  "description": "二十四节气：黄道浑仪、节气历与共享手记",
+  "private": true,
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node scripts/verify-terms.js && node scripts/verify-journal.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://origin.cursor.com/git/krist-gao/tmp-0b0d5d06c719e80c.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "astronomy-engine": "^2.1.19",
+    "express": "^4.22.3"
+  }
+}

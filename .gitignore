@@ -1,0 +1,6 @@
+node_modules/
+data/journal.json
+data/*.tmp
+data/*.bad-*
+*.log
+.DS_Store

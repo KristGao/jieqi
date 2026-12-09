@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>二十四节气 · Krist</title>
+  <meta name="description" content="按太阳视黄经推算的二十四节气：三维浑仪、节气历，以及同一部署上彼此可见的手记。">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <span class="brand-en">KRIST</span>
+        <h1>二十四节气</h1>
+        <p class="brand-sub">观黄道 · 知时令</p>
+      </div>
+      <section class="now-card" aria-label="此刻">
+        <p class="clock" id="now-clock">正在读取北京时间…</p>
+        <div class="now-row">
+          <div class="seal" id="now-seal">气</div>
+          <div>
+            <div class="now-name" id="now-term">节气</div>
+            <p class="now-next" id="now-next"></p>
+          </div>
+        </div>
+        <div class="progress" id="progress-wrap"><span id="term-progress"></span></div>
+      </section>
+      <div class="header-actions">
+        <button class="ghost" type="button" id="btn-today">回到今日</button>
+        <button class="ghost" type="button" id="btn-journal">节气手记</button>
+      </div>
+    </header>
+
+    <section class="stage">
+      <div class="stage-copy">
+        <p class="eyebrow">黄道浑仪</p>
+        <h2 id="stage-title">节气</h2>
+        <p class="lead" id="stage-lead"></p>
+        <dl class="meta-list">
+          <div><dt>种类</dt><dd id="meta-kind"></dd></div>
+          <div><dt>视黄经</dt><dd id="meta-lon"></dd></div>
+          <div><dt>交节</dt><dd id="meta-when"></dd></div>
+          <div><dt>2026 · 2027</dt><dd id="meta-years"></dd></div>
+        </dl>
+        <p class="hint">拖动旋转浑仪，点一颗节气珠。黄道相对赤道倾斜约 23.4°。太阳的位置按此刻视黄经摆放。</p>
+        <div class="term-nav">
+          <button class="ghost" type="button" id="btn-prev">上一气</button>
+          <button class="ghost" type="button" id="btn-next">下一气</button>
+          <button class="ghost" type="button" id="btn-reset">复位浑仪</button>
+          <label class="hint" for="term-select">直接选择</label>
+          <select id="term-select" aria-label="选择节气"></select>
+        </div>
+      </div>
+      <div class="stage-3d">
+        <canvas id="armillary" aria-label="可旋转的二十四节气浑仪"></canvas>
+        <div id="armillary-tip" class="float-tip" hidden></div>
+        <p id="scene-fallback" class="scene-fallback" hidden>这台浏览器没能启动三维浑仪。节气轮、历书和手记仍可使用。</p>
+      </div>
+    </section>
+
+    <section class="charts" aria-label="图表">
+      <article class="panel">
+        <div class="panel-head">
+          <h3>节气轮</h3>
+          <p>从立春起，按一年的顺序环绕。</p>
+        </div>
+        <div id="chart-wheel" class="chart"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head">
+          <h3>北京的理论昼长</h3>
+        </div>
+        <p class="note">纬度取北京 39.90°N。用太阳赤纬的几何公式估算，不含大气折射和太阳视半径，所以春分、秋分不会刚好是 12 小时。数据由黄经算出，不是气象观测。</p>
+        <div id="chart-day" class="chart"></div>
+      </article>
+    </section>
+
+    <section class="detail" aria-label="节气说明">
+      <figure class="photo-frame">
+        <img id="term-photo" alt="" width="1280" height="853">
+        <figcaption id="term-credit"></figcaption>
+      </figure>
+      <div>
+        <div class="tabs" role="tablist" aria-label="说明分栏">
+          <button type="button" id="tab-intro" role="tab" aria-selected="true" aria-controls="term-body">简介</button>
+          <button type="button" id="tab-culture" role="tab" aria-selected="false" aria-controls="term-body">人文</button>
+          <button type="button" id="tab-geo" role="tab" aria-selected="false" aria-controls="term-body">地理</button>
+          <button type="button" id="tab-living" role="tab" aria-selected="false" aria-controls="term-body">时令</button>
+        </div>
+        <div class="gloss" id="term-gloss"></div>
+        <article class="prose" id="term-body"></article>
+      </div>
+    </section>
+
+    <section class="split">
+      <article class="panel" aria-label="节气历">
+        <div class="cal-toolbar">
+          <button class="ghost" type="button" id="month-prev" aria-label="上个月">上个月</button>
+          <h3 id="month-label">月历</h3>
+          <button class="ghost" type="button" id="month-next" aria-label="下个月">下个月</button>
+        </div>
+        <div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <p class="day-note" id="day-note"></p>
+        <details>
+          <summary>这一年的二十四次交节</summary>
+          <div class="year-list" id="year-list"></div>
+        </details>
+      </article>
+
+      <article class="panel" id="journal" aria-label="共享手记">
+        <div class="panel-head">
+          <h3>节气手记</h3>
+          <p id="token-hint"></p>
+        </div>
+        <p class="note">写在这台服务器上的字，打开同一个地址的人都能看见。改和删只认这台浏览器里的编辑令牌，不需要注册账号。换浏览器或清除站点数据之后，就不能再改旧的了。</p>
+        <form class="journal-form" id="journal-form">
+          <p id="post-meta"></p>
+          <div class="form-row">
+            <input id="author-name" name="nickname" autocomplete="nickname" maxlength="16" placeholder="署名，1 到 16 字" required>
+            <button class="solid" type="submit" id="post-btn">写下</button>
+          </div>
+          <textarea id="post-body" maxlength="400" placeholder="写给这个节气或这一天。400 字以内。" required></textarea>
+          <div class="counter" id="post-count">0 / 400</div>
+        </form>
+        <div class="filters" role="group" aria-label="手记范围">
+          <button type="button" class="ghost" id="filter-term" aria-pressed="true">这一气</button>
+          <button type="button" class="ghost" id="filter-date" aria-pressed="false">这一天</button>
+          <button type="button" class="ghost" id="filter-all" aria-pressed="false">全部</button>
+          <button type="button" class="textish" id="journal-refresh">刷新</button>
+        </div>
+        <p class="status" id="journal-status" role="status"></p>
+        <div id="journal-list"></div>
+      </article>
+    </section>
+
+    <footer class="site-foot">
+      <p>节气时刻按地球中心所见的太阳视黄经计算，每 15° 一气，与 GB/T 33661-2017 的定义一致。计算使用 astronomy-engine。显示为北京时间（东八区，固定 UTC+8）。和香港天文台、紫金山天文台的分钟公报比，2026–2027 年一般不超过约 1 分钟；四舍五入后，个别节气的钟面可能差 1 分钟。</p>
+      <p>人文、地理和时令只写能够核对的名称训诂、非遗与岁时记载，以及季风区的气候常态。时令里的五行、方位来自《黄帝内经·素问》的四季框架，是传统文化，不是占卜，也不提供改运或医疗建议。配图是季节风景，不是每个节气当天的纪实。</p>
+      <ul>
+        <li>香港天文台：<a href="https://www.hko.gov.hk/sc/gts/astronomy/Solar_Term.htm">二十四节气日期及时间</a>，2026、2027 年节气资料。</li>
+        <li>中国科学院紫金山天文台 2026 年日历，标明依据 GB/T 33661-2017《农历的编算和颁行》。</li>
+        <li>中国非物质文化遗产网：二十四节气（2016 年列入联合国教科文组织人类非物质文化遗产代表作名录）；椒江送大暑船。</li>
+        <li>顾禄《清嘉录》关于吴中冬至的记载。旧题《月令七十二候集解》只用于名称训诂，四库馆臣已疑其托名。</li>
+        <li>图像来自 Wikimedia Commons，许可与作者写在每张图下。页面为显示压缩了尺寸。</li>
+        <li>三维用 Three.js（MIT），节气轮和昼长图用 Apache ECharts 5。天文库 astronomy-engine，Don Cross，MIT。</li>
+      </ul>
+    </footer>
+  </div>
+
+  <script src="/vendor/astronomy.browser.min.js"></script>
+  <script src="/vendor/echarts.min.js"></script>
+  <script src="/js/solar-terms.js"></script>
+  <script src="/js/terms-data.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
